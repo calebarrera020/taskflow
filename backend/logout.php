@@ -1,7 +1,13 @@
 <?php
-
-session_start();
-
+declare(strict_types=1);
+require __DIR__ . '/api_bootstrap.php';
+require_method('POST');
+require_user();
+require_csrf();
+$_SESSION = [];
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+}
 session_destroy();
-
-header("Location: ../auth/login.html");
+json_response(['success' => true]);

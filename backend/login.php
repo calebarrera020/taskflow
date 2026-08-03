@@ -1,83 +1,39 @@
 <?php
+declare(strict_types=1);
+require __DIR__ . '/api_bootstrap.php';
+require_method('POST');
 
-session_start();
-
-ini_set('display_errors', 1);
-
-error_reporting(E_ALL);
-
-header("Content-Type: application/json");
-
-include "db.php";
-
-$data = json_decode(file_get_contents("php://input"));
-
-if(!$data){
-
-    echo json_encode([
-        "success" => false,
-        "error" => "No data received"
-    ]);
-
-    exit;
-
+$now = time();
+$attempts = $_SESSION['login_attempts'] ?? ['count' => 0, 'since' => $now];
+if (($now - (int) $attempts['since']) > 900) {
+    $attempts = ['count' => 0, 'since' => $now];
+}
+if ((int) $attempts['count'] >= 8) {
+    json_response(['success' => false, 'error' => 'Demasiados intentos. Espera 15 minutos.'], 429);
 }
 
-$username = trim($data->username);
-
-$password = trim($data->password);
-
-$stmt = $conn->prepare("
-    SELECT *
-    FROM users
-    WHERE username = ?
-");
-
-if(!$stmt){
-
-    echo json_encode([
-        "success" => false,
-        "error" => $conn->error
-    ]);
-
-    exit;
-
+$data = read_json();
+$username = trim((string) ($data['username'] ?? ''));
+$password = (string) ($data['password'] ?? '');
+if ($username === '' || $password === '' || mb_strlen($username) > 50 || strlen($password) > 200) {
+    json_response(['success' => false, 'error' => 'Credenciales inválidas'], 401);
 }
 
-$stmt->bind_param("s", $username);
-
+require __DIR__ . '/db.php';
+$stmt = $conn->prepare('SELECT id, username, password FROM users WHERE username = ? LIMIT 1');
+$stmt->bind_param('s', $username);
 $stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
 
-$result = $stmt->get_result();
-
-if($result->num_rows == 0){
-
-    echo json_encode([
-        "success" => false,
-        "error" => "Invalid credentials"
-    ]);
-
-    exit;
-
+if (!$user || !password_verify($password, $user['password'])) {
+    $attempts['count']++;
+    $_SESSION['login_attempts'] = $attempts;
+    json_response(['success' => false, 'error' => 'Credenciales inválidas'], 401);
 }
 
-$user = $result->fetch_assoc();
-
-if(!password_verify($password, $user["password"])){
-
-    echo json_encode([
-        "success" => false,
-        "error" => "Invalid credentials"
-    ]);
-
-    exit;
-
-}
-
-$_SESSION["user_id"] = $user["id"];
-
-$_SESSION["username"] = $user["username"];
-
-echo json_encode([
-    "success" => true
-]);
+session_regenerate_id(true);
+$_SESSION['user_id'] = (int) $user['id'];
+$_SESSION['username'] = (string) $user['username'];
+$_SESSION['login_attempts'] = ['count' => 0, 'since' => $now];
+csrf_token();
+json_response(['success' => true]);

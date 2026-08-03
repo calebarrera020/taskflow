@@ -1,27 +1,23 @@
 <?php
+declare(strict_types=1);
 
-$host = "sql113.infinityfree.com";
+mysqli_report(MYSQLI_REPORT_OFF);
+$credentialsFile = __DIR__ . '/db.credentials.php';
 
-$user = "if0_41884737";
-
-$password = "Khalifa503";
-
-$database = "if0_41884737_taskflow";
-
-$conn = new mysqli(
-    $host,
-    $user,
-    $password,
-    $database
-);
-
-if($conn->connect_error){
-
-    die(
-        "Connection failed: "
-        . $conn->connect_error
-    );
-
+if (!is_file($credentialsFile)) {
+    error_log('TaskFlow: falta backend/db.credentials.php');
+    json_response(['success' => false, 'error' => 'Servicio temporalmente no disponible'], 503);
 }
 
-?>
+$db = require $credentialsFile;
+if (!is_array($db) || !isset($db['host'], $db['user'], $db['password'], $db['database'])) {
+    error_log('TaskFlow: configuración de base de datos inválida');
+    json_response(['success' => false, 'error' => 'Servicio temporalmente no disponible'], 503);
+}
+
+$conn = new mysqli($db['host'], $db['user'], $db['password'], $db['database']);
+if ($conn->connect_errno) {
+    error_log('TaskFlow DB connection error: ' . $conn->connect_error);
+    json_response(['success' => false, 'error' => 'Servicio temporalmente no disponible'], 503);
+}
+$conn->set_charset('utf8mb4');

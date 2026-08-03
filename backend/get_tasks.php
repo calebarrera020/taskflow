@@ -1,34 +1,16 @@
 <?php
+declare(strict_types=1);
+require __DIR__ . '/api_bootstrap.php';
+require_method('GET');
+$userId = require_user();
+require __DIR__ . '/db.php';
 
-session_start();
-
-error_reporting(0);
-
-header("Content-Type: application/json");
-
-include "db.php";
-
-$user_id = $_SESSION["user_id"];
-
-$stmt = $conn->prepare("
-    SELECT *
-    FROM tasks
-    WHERE user_id = ?
-    ORDER BY id DESC
-");
-
-$stmt->bind_param("i", $user_id);
-
+$stmt = $conn->prepare('SELECT id, title, priority, category, due_date, completed FROM tasks WHERE user_id = ? ORDER BY id DESC');
+$stmt->bind_param('i', $userId);
 $stmt->execute();
-
 $result = $stmt->get_result();
-
 $tasks = [];
-
-while($row = $result->fetch_assoc()){
-
+while ($row = $result->fetch_assoc()) {
     $tasks[] = $row;
-
 }
-
-echo json_encode($tasks);
+json_response(['success' => true, 'tasks' => $tasks]);

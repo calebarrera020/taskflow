@@ -1,403 +1,169 @@
-const API = "backend/";
+const API = 'backend/';
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+let currentFilter = 'all';
+let allTasks = [];
 
-let currentFilter = "all";
-
-function showToast(message){
-
-    const toast = document.getElementById("toast");
-
-    toast.innerText = message;
-
-    toast.classList.add("show");
-
-    setTimeout(() => {
-
-        toast.classList.remove("show");
-
-    }, 3000);
-
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-async function loadTasks(){
+async function apiRequest(path, options = {}) {
+    const request = { credentials: 'same-origin', ...options };
+    request.headers = { ...(options.headers || {}) };
+    if (request.method && request.method !== 'GET') {
+        request.headers['Content-Type'] = 'application/json';
+        request.headers['X-CSRF-Token'] = csrfToken;
+    }
+    const response = await fetch(API + path, request);
+    let data;
+    try {
+        data = await response.json();
+    } catch (_) {
+        throw new Error('Respuesta inesperada del servidor');
+    }
+    if (response.status === 401) {
+        window.location.href = 'auth/login.html';
+        throw new Error('Sesion finalizada');
+    }
+    if (!response.ok || data.success === false) {
+        throw new Error(data.error || 'No se pudo completar la operacion');
+    }
+    return data;
+}
 
-    const response = await fetch(API + "get_tasks.php");
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
 
-    const tasks = await response.json();
+function renderTasks() {
+    const searchText = document.getElementById('searchInput').value.trim().toLowerCase();
+    const taskList = document.getElementById('taskList');
+    taskList.replaceChildren();
 
-    const taskList = document.getElementById("taskList");
+    const pending = allTasks.filter(task => Number(task.completed) === 0);
+    const completed = allTasks.filter(task => Number(task.completed) === 1);
+    document.getElementById('pendingCount').textContent = `Pending: ${pending.length}`;
+    document.getElementById('completedCount').textContent = `Completed: ${completed.length}`;
 
-    const pendingCount = document.getElementById("pendingCount");
-
-    const completedCount = document.getElementById("completedCount");
-
-    const searchInput = document.getElementById("searchInput");
-
-    const searchText = searchInput.value.toLowerCase();
-
-    taskList.innerHTML = "";
-
-    const pendingTasks = tasks.filter(
-        task => task.completed == 0
-    );
-
-    const completedTasks = tasks.filter(
-        task => task.completed == 1
-    );
-
-    pendingCount.innerText =
-        `Pending: ${pendingTasks.length}`;
-
-    completedCount.innerText =
-        `Completed: ${completedTasks.length}`;
-
-    const filteredTasks = tasks.filter(task => {
-
-        const matchesSearch = task.title
-            .toLowerCase()
-            .includes(searchText);
-
-        if(!matchesSearch){
-
-            return false;
-
-        }
-
-        if(currentFilter === "pending"){
-
-            return task.completed == 0;
-
-        }
-
-        if(currentFilter === "completed"){
-
-            return task.completed == 1;
-
-        }
-
+    allTasks.filter(task => {
+        if (!String(task.title).toLowerCase().includes(searchText)) return false;
+        if (currentFilter === 'pending') return Number(task.completed) === 0;
+        if (currentFilter === 'completed') return Number(task.completed) === 1;
         return true;
+    }).forEach(task => {
+        const li = element('li', 'task');
+        const info = element('div', 'task-info');
+        const title = element('div', `task-title${Number(task.completed) === 1 ? ' completed' : ''}`, `${Number(task.completed) === 1 ? '✅' : '📌'} ${task.title}`);
+        title.tabIndex = 0;
+        title.setAttribute('role', 'button');
+        title.addEventListener('click', () => toggleTask(task.id, task.completed));
+        title.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') toggleTask(task.id, task.completed);
+        });
 
-    });
+        const details = element('div', 'task-details');
+        const priority = element('span', 'priority', task.priority || 'Low');
+        priority.style.background = task.priority === 'High' ? '#ef4444' : task.priority === 'Medium' ? '#f59e0b' : '#22c55e';
+        details.append(priority, element('span', 'date', `📅 ${task.due_date || 'No date'}`), element('span', 'category', `🗂️ ${task.category || 'Other'}`));
+        info.append(title, details);
 
-    filteredTasks.forEach(task => {
-
-        const li = document.createElement("li");
-
-        li.classList.add("task");
-
-        li.innerHTML = `
-
-            <div class="task-info">
-
-                <div
-                    class="task-title
-                    ${task.completed == 1 ? "completed" : ""}"
-                    onclick="toggleTask(${task.id}, ${task.completed})"
-                >
-
-                    ${task.completed == 1 ? "✅" : "📌"}
-                    ${task.title}
-
-                </div>
-
-                <div class="task-details">
-
-                    <span
-                        class="priority"
-                        style="
-                            background:
-                            ${task.priority == 'High'
-                                ? '#ef4444'
-                                : task.priority == 'Medium'
-                                ? '#f59e0b'
-                                : '#22c55e'
-                            };
-                        "
-                    >
-                        ${task.priority || 'Low'}
-                    </span>
-
-                    <span class="date">
-
-                        📅 ${task.due_date || 'No date'}
-
-                    </span>
-
-                    <span class="category">
-
-                        🗂️ ${task.category || 'Other'}
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="task-actions">
-
-                <button
-                    class="edit-btn"
-                    onclick='editTask(${task.id}, ${JSON.stringify(task.title)})'
-                >
-                    Edit
-                </button>
-
-                <button
-                    class="delete-btn"
-                    onclick="deleteTask(${task.id})"
-                >
-                    Delete
-                </button>
-
-            </div>
-
-        `;
-
+        const actions = element('div', 'task-actions');
+        const edit = element('button', 'edit-btn', 'Edit');
+        edit.type = 'button';
+        edit.addEventListener('click', () => editTask(task.id, task.title));
+        const remove = element('button', 'delete-btn', 'Delete');
+        remove.type = 'button';
+        remove.addEventListener('click', () => deleteTask(task.id));
+        actions.append(edit, remove);
+        li.append(info, actions);
         taskList.appendChild(li);
-
     });
-
 }
 
-async function addTask(){
-
-    const input =
-        document.getElementById("taskInput");
-
-    const priorityInput =
-        document.getElementById("priorityInput");
-
-    const categoryInput =
-        document.getElementById("categoryInput");
-
-    const dateInput =
-        document.getElementById("dateInput");
-
-    if(input.value.trim() === ""){
-
-        showToast("Write a task first");
-
-        return;
-
+async function loadTasks() {
+    try {
+        const data = await apiRequest('get_tasks.php', { method: 'GET' });
+        allTasks = data.tasks;
+        renderTasks();
+    } catch (error) {
+        showToast(error.message);
     }
+}
 
-    const response = await fetch(
-        API + "add_task.php",
-        {
-
-            method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
+async function addTask() {
+    const input = document.getElementById('taskInput');
+    const title = input.value.trim();
+    if (!title) return showToast('Write a task first');
+    try {
+        await apiRequest('add_task.php', {
+            method: 'POST',
             body: JSON.stringify({
-
-                title: input.value,
-
-                priority: priorityInput.value,
-
-                category: categoryInput.value,
-
-                due_date: dateInput.value
-
+                title,
+                priority: document.getElementById('priorityInput').value,
+                category: document.getElementById('categoryInput').value,
+                due_date: document.getElementById('dateInput').value
             })
-
-        }
-    );
-
-    const data = await response.json();
-
-    if(data.success){
-
-        input.value = "";
-
-        dateInput.value = "";
-
-        priorityInput.value = "Low";
-
-        categoryInput.value = "Other";
-
-        loadTasks();
-
-        showToast(
-            "Task added successfully"
-        );
-
-    }
-
+        });
+        input.value = '';
+        document.getElementById('dateInput').value = '';
+        document.getElementById('priorityInput').value = 'Low';
+        document.getElementById('categoryInput').value = 'Other';
+        await loadTasks();
+        showToast('Task added successfully');
+    } catch (error) { showToast(error.message); }
 }
 
-async function deleteTask(id){
-
-    const response = await fetch(
-        API + "delete_task.php",
-        {
-
-            method:"POST",
-
-            body: JSON.stringify({
-                id:id
-            })
-
-        }
-    );
-
-    const data = await response.json();
-
-    if(data.success){
-
-        loadTasks();
-
-        showToast("Task deleted");
-
-    }
-
+async function deleteTask(id) {
+    if (!confirm('Delete this task?')) return;
+    try {
+        await apiRequest('delete_task.php', { method: 'POST', body: JSON.stringify({ id }) });
+        await loadTasks();
+        showToast('Task deleted');
+    } catch (error) { showToast(error.message); }
 }
 
-async function toggleTask(id, completed){
-
-    const response = await fetch(
-        API + "toggle_task.php",
-        {
-
-            method:"POST",
-
-            body: JSON.stringify({
-
-                id:id,
-
-                completed:
-                    completed == 1 ? 0 : 1
-
-            })
-
-        }
-    );
-
-    const data = await response.json();
-
-    if(data.success){
-
-        loadTasks();
-
-        showToast("Task updated");
-
-    }
-
+async function toggleTask(id, completed) {
+    try {
+        await apiRequest('toggle_task.php', { method: 'POST', body: JSON.stringify({ id, completed: Number(completed) === 1 ? 0 : 1 }) });
+        await loadTasks();
+        showToast('Task updated');
+    } catch (error) { showToast(error.message); }
 }
 
-async function editTask(id, currentTitle){
-
-    const newTitle = prompt(
-        "Edit task:",
-        currentTitle
-    );
-
-    if(
-        newTitle === null ||
-        newTitle.trim() === ""
-    ){
-
-        return;
-
-    }
-
-    const response = await fetch(
-        API + "update_task.php",
-        {
-
-            method:"POST",
-
-            body: JSON.stringify({
-
-                id:id,
-
-                title:newTitle
-
-            })
-
-        }
-    );
-
-    const data = await response.json();
-
-    if(data.success){
-
-        loadTasks();
-
-        showToast("Task edited");
-
-    }
-
+async function editTask(id, currentTitle) {
+    const title = prompt('Edit task:', currentTitle);
+    if (title === null || !title.trim()) return;
+    try {
+        await apiRequest('update_task.php', { method: 'POST', body: JSON.stringify({ id, title: title.trim() }) });
+        await loadTasks();
+        showToast('Task edited');
+    } catch (error) { showToast(error.message); }
 }
 
-function filterTasks(filter){
-
-    currentFilter = filter;
-
-    loadTasks();
-
+async function logout() {
+    try {
+        await apiRequest('logout.php', { method: 'POST', body: '{}' });
+    } finally {
+        window.location.href = 'auth/login.html';
+    }
 }
 
-function logout(){
-
-    window.location.href =
-        "backend/logout.php";
-
-}
-
-const themeToggle =
-    document.getElementById(
-        "themeToggle"
-    );
-
-themeToggle.addEventListener(
-    "click",
-    () => {
-
-        document.body.classList.toggle(
-            "dark-mode"
-        );
-
-        if(
-            document.body.classList.contains(
-                "dark-mode"
-            )
-        ){
-
-            localStorage.setItem(
-                "theme",
-                "dark"
-            );
-
-        }else{
-
-            localStorage.setItem(
-                "theme",
-                "light"
-            );
-
-        }
-
-    }
-);
-
-window.addEventListener(
-    "load",
-    () => {
-
-        const savedTheme =
-            localStorage.getItem("theme");
-
-        if(savedTheme === "dark"){
-
-            document.body.classList.add(
-                "dark-mode"
-            );
-
-        }
-
-    }
-);
-
+document.getElementById('addButton').addEventListener('click', addTask);
+document.getElementById('logoutButton').addEventListener('click', logout);
+document.getElementById('searchInput').addEventListener('input', renderTasks);
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+    currentFilter = button.dataset.filter;
+    renderTasks();
+}));
+document.getElementById('themeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+});
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
 loadTasks();

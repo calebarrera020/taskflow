@@ -1,78 +1,32 @@
 <?php
+declare(strict_types=1);
+require __DIR__ . '/api_bootstrap.php';
+require_method('POST');
 
-error_reporting(0);
+$data = read_json();
+$username = trim((string) ($data['username'] ?? ''));
+$password = (string) ($data['password'] ?? '');
 
-header("Content-Type: application/json");
-
-include "db.php";
-
-$data = json_decode(file_get_contents("php://input"));
-
-$username = trim($data->username);
-
-$password = trim($data->password);
-
-if($username == "" || $password == ""){
-
-    echo json_encode([
-        "success" => false,
-        "error" => "Complete all fields"
-    ]);
-
-    exit;
-
+if (!preg_match('/^[\p{L}\p{N}_.-]{3,30}$/u', $username)) {
+    json_response(['success' => false, 'error' => 'El usuario debe tener entre 3 y 30 caracteres válidos'], 422);
+}
+if (strlen($password) < 8 || strlen($password) > 200) {
+    json_response(['success' => false, 'error' => 'La contraseña debe tener al menos 8 caracteres'], 422);
 }
 
-$check = $conn->prepare("
-    SELECT id
-    FROM users
-    WHERE username = ?
-");
-
-$check->bind_param("s", $username);
-
+require __DIR__ . '/db.php';
+$check = $conn->prepare('SELECT id FROM users WHERE username = ? LIMIT 1');
+$check->bind_param('s', $username);
 $check->execute();
-
-$result = $check->get_result();
-
-if($result->num_rows > 0){
-
-    echo json_encode([
-        "success" => false,
-        "error" => "Username already exists"
-    ]);
-
-    exit;
-
+if ($check->get_result()->num_rows > 0) {
+    json_response(['success' => false, 'error' => 'El usuario ya existe'], 409);
 }
 
-$hashedPassword = password_hash(
-    $password,
-    PASSWORD_DEFAULT
-);
-
-$stmt = $conn->prepare("
-    INSERT INTO users(username, password)
-    VALUES(?, ?)
-");
-
-$stmt->bind_param(
-    "ss",
-    $username,
-    $hashedPassword
-);
-
-if($stmt->execute()){
-
-    echo json_encode([
-        "success" => true
-    ]);
-
-}else{
-
-    echo json_encode([
-        "success" => false,
-        "error" => "Register failed"
-    ]);
-
+$hash = password_hash($password, PASSWORD_DEFAULT);
+$stmt = $conn->prepare('INSERT INTO users (username, password) VALUES (?, ?)');
+$stmt->bind_param('ss', $username, $hash);
+if (!$stmt->execute()) {
+    error_log('TaskFlow register error: ' . $stmt->error);
+    json_response(['success' => false, 'error' => 'No se pudo crear la cuenta'], 500);
 }
+json_response(['success' => true], 201);
