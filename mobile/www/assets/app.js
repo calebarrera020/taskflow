@@ -3,7 +3,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { createClient } from "@supabase/supabase-js";
 
 const $ = (id) => document.getElementById(id);
-const SUPABASE_URL = "https://avjmbfehxizwdznwcjr.supabase.co";
+const SUPABASE_URL = "https://avjmbfekhxizwdznwcjr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_F5IDP7BsLwCSLVa_pxbJwQ_rSu2jKwp";
 const RESET_REDIRECT = "https://calebarrera020.github.io/taskflow/auth/reset.html";
 
