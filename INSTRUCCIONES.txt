@@ -1,0 +1,41 @@
+ACTUALIZACION DE SEGURIDAD DE TASKFLOW
+
+IMPORTANTE: no subas este paquete todavía sin seguir la guía del chat.
+
+1. Conserva una copia de los archivos actuales del sitio.
+2. Crea backend/db.credentials.php en el servidor usando como modelo db.credentials.example.php.
+3. Coloca allí la contraseña NUEVA del hosting. No compartas ni publiques ese archivo.
+4. Sube los demás archivos manteniendo sus carpetas.
+5. Prueba iniciar sesión, crear, editar, completar y eliminar una tarea.
+
+El paquete no contiene contraseñas reales y no modifica tablas ni elimina datos.
+
+NOVEDADES DE SEGURIDAD
+
+- Se añadieron cabeceras de seguridad y CSP en .htaccess.
+- La sesión caduca a los 30 minutos de inactividad y a las 12 horas absolutas.
+- Login y registro ahora exigen token CSRF (backend/csrf.php).
+- Hay límite de intentos por IP en login y registro.
+- El registro exige contraseñas de 12 caracteres o más.
+- Opcional: copia backend/config.example.php como backend/config.php y pon un
+  registration_code para que solo puedan registrarse quienes tengan el código.
+- Sube también assets/css/style.css y assets/js/auth.js.
+
+ORDEN DE SUBIDA RECOMENDADO
+
+1. assets/css/style.css
+2. assets/js/auth.js
+3. auth/login.html y auth/register.html
+4. backend/csrf.php, backend/rate_limit.php, backend/config.example.php
+5. backend/api_bootstrap.php, backend/login.php, backend/register.php
+6. backend/db.php, backend/db.credentials.example.php
+7. .htaccess y backend/.htaccess
+
+PRUEBA DESPUÉS DE SUBIR
+
+1. Abre auth/login.html: debe cargar con estilos.
+2. Inicia sesión: debe entrar al panel.
+3. Crea, edita, completa y elimina una tarea.
+4. Cierra sesión y vuelve a entrar.
+5. Si algo falla, revisa que hayas subido TODOS los archivos de la lista.
+

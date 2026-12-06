@@ -1,0 +1,25 @@
+# --- App web ---
+backend/db.credentials.php
+backend/config.php
+*.log
+*.bak
+
+# --- App Android ---
+mobile/node_modules/
+mobile/dist/
+mobile/_archive/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/.idea/
+mobile/android/keystore/
+mobile/android/keystore.properties
+mobile/android/capacitor-cordova-android-plugins/build/
+
+# --- Artefactos y sistema ---
+*.apk
+*.aab
+*.zip
+Thumbs.db
+.DS_Store

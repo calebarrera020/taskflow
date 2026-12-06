@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Create Account</h1>
+    <form class="task-form" id="registerForm">
+        <input type="text" id="username" minlength="3" maxlength="30" autocomplete="username" placeholder="Username" required>
+        <input type="password" id="password" minlength="12" maxlength="200" autocomplete="new-password" placeholder="Password (minimum 12 characters)" required>
+        <input type="text" id="registrationCode" maxlength="64" autocomplete="off" placeholder="Registration code (if required)">
+        <button type="submit">Register</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="login.html">Login</a></p>
+</div>
+<script src="../assets/js/auth.js"></script>
+</body>
+</html>
