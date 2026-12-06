@@ -1,41 +1,60 @@
-ACTUALIZACION DE SEGURIDAD DE TASKFLOW
+TASKFLOW - INSTRUCCIONES
 
-IMPORTANTE: no subas este paquete todavía sin seguir la guía del chat.
+La web ya no usa PHP ni MySQL. Es estática y habla directo con Supabase.
+La app del celular usa la misma cuenta y las mismas tareas.
 
-1. Conserva una copia de los archivos actuales del sitio.
-2. Crea backend/db.credentials.php en el servidor usando como modelo db.credentials.example.php.
-3. Coloca allí la contraseña NUEVA del hosting. No compartas ni publiques ese archivo.
-4. Sube los demás archivos manteniendo sus carpetas.
-5. Prueba iniciar sesión, crear, editar, completar y eliminar una tarea.
+1. BASE DE DATOS (una sola vez)
 
-El paquete no contiene contraseñas reales y no modifica tablas ni elimina datos.
+   En Supabase -> SQL Editor ejecuta:
 
-NOVEDADES DE SEGURIDAD
+   database/001_supabase_schema.sql
+   database/002_keepalive.sql
 
-- Se añadieron cabeceras de seguridad y CSP en .htaccess.
-- La sesión caduca a los 30 minutos de inactividad y a las 12 horas absolutas.
-- Login y registro ahora exigen token CSRF (backend/csrf.php).
-- Hay límite de intentos por IP en login y registro.
-- El registro exige contraseñas de 12 caracteres o más.
-- Opcional: copia backend/config.example.php como backend/config.php y pon un
-  registration_code para que solo puedan registrarse quienes tengan el código.
-- Sube también assets/css/style.css y assets/js/auth.js.
+2. AUTENTICACION
 
-ORDEN DE SUBIDA RECOMENDADO
+   Supabase -> Authentication -> URL Configuration
 
-1. assets/css/style.css
-2. assets/js/auth.js
-3. auth/login.html y auth/register.html
-4. backend/csrf.php, backend/rate_limit.php, backend/config.example.php
-5. backend/api_bootstrap.php, backend/login.php, backend/register.php
-6. backend/db.php, backend/db.credentials.example.php
-7. .htaccess y backend/.htaccess
+   Site URL:
+   https://calebarrera020.github.io/taskflow/
 
-PRUEBA DESPUÉS DE SUBIR
+   Redirect URLs:
+   https://calebarrera020.github.io/taskflow/auth/reset.html
 
-1. Abre auth/login.html: debe cargar con estilos.
-2. Inicia sesión: debe entrar al panel.
-3. Crea, edita, completa y elimina una tarea.
-4. Cierra sesión y vuelve a entrar.
-5. Si algo falla, revisa que hayas subido TODOS los archivos de la lista.
+3. PUBLICAR LA WEB
 
+   Opcion A - GitHub Pages:
+   Settings -> Pages -> Deploy from a branch -> main / (root)
+
+   Opcion B - Cualquier hosting estatico:
+   sube index.html, auth/, assets/ y database/ (opcional).
+   No subas mobile/, .github/ ni _archive/.
+
+   Si el hosting es Apache, sube tambien .htaccess.
+
+4. APK
+
+   Descargalo en la seccion Releases del repositorio.
+   Si ya tienes una version de debug instalada, desinstalala primero.
+   Despues instala el APK y entra con tu correo.
+
+5. SI NO PUEDES ENTRAR
+
+   En Supabase -> SQL Editor:
+
+   select id, email, email_confirmed_at
+   from auth.users
+   order by created_at desc;
+
+   update auth.users
+   set encrypted_password = extensions.crypt('TU_CLAVE_NUEVA', extensions.gen_salt('bf', 10)),
+       email_confirmed_at = coalesce(email_confirmed_at, now()),
+       updated_at = now()
+   where lower(email) = lower('tu-correo@ejemplo.com');
+
+   Luego entra con esa contraseña y cámbiala en Cuenta.
+
+6. COMPROBACION
+
+   - La web abre en el navegador y pide correo y contraseña.
+   - Al entrar se ven las mismas tareas que en el celular.
+   - Crear, editar, completar y eliminar funciona en los dos lados.

@@ -1,89 +1,86 @@
 # TaskFlow
 
-Gestor de tareas con dos clientes sobre el mismo producto:
+Gestor de tareas con una sola cuenta y una sola base de datos para **web** y
+**Android**. Todo vive en Supabase.
 
 | Parte | Tecnología | Carpeta |
 | --- | --- | --- |
-| App web | PHP 8 + MySQL | raíz del repo |
-| App Android | Capacitor + Supabase | `mobile/` |
+| App web | HTML + CSS + JS (estática) + Supabase | raíz |
+| App Android | Capacitor + Supabase + notificaciones locales | `mobile/` |
+| Base de datos | PostgreSQL de Supabase (con RLS) | `database/` |
 
----
-
-## App web (PHP + MySQL)
-
-### Estructura
+## Estructura
 
 ```
-index.php            Panel de tareas (requiere sesión)
-auth/                login.html y register.html
-assets/css/          Hoja de estilos
-assets/js/           app.js (panel) y auth.js (login/registro)
-backend/             API JSON: login, registro, tareas, CSRF
-database/taskflow.sql  Esquema MySQL
-.htaccess            Cabeceras de seguridad y CSP
+index.html               Panel de tareas
+auth/login.html          Ingresar
+auth/register.html       Crear cuenta
+auth/reset.html          Nueva contraseña (enlace del correo)
+assets/css/style.css     Estilos
+assets/js/config.js      URL y clave pública de Supabase
+assets/js/ui.js          Utilidades compartidas
+assets/js/auth.js        Login, registro y recuperación
+assets/js/app.js         Panel de tareas
+assets/js/vendor/        SDK de Supabase (local, sin CDN)
+database/                Esquema SQL y keepalive
+mobile/                  Proyecto Android (Capacitor)
+.htaccess                Cabeceras de seguridad (solo Apache)
 ```
 
-### Despliegue
+## Una sola cuenta
 
-1. Crea una base de datos MySQL en tu hosting.
-2. Importa `database/taskflow.sql` (crea `users` y `tasks`).
-3. Copia `backend/db.credentials.example.php` como
-   `backend/db.credentials.php` **en el servidor** y rellena los datos.
-   Ese archivo no se versiona.
-4. Sube el resto de archivos de la app web respetando las carpetas.
-5. Entra a `auth/register.html`, crea tu cuenta (mínimo 12 caracteres) y
-   después inicia sesión.
+La web y el celular usan **el mismo** proyecto de Supabase:
 
-Las credenciales reales (`backend/db.credentials.php`) y la configuración
-opcional (`backend/config.php`) nunca deben subirse a Git.
+- Te registras una vez con tu correo.
+- Entras con ese correo y contraseña en los dos lados.
+- Las tareas se ven igual en la web y en el celular.
 
-### Seguridad implementada
+La clave que aparece en `assets/js/config.js` es la **publishable**: está
+diseñada para el cliente. La protección real son las políticas RLS de
+`database/001_supabase_schema.sql`.
 
-- Contraseñas con `password_hash` / `password_verify`.
-- Consultas preparadas en todas las operaciones con la base de datos.
-- Sesión con cookie `HttpOnly`, `SameSite=Lax`, expiración por inactividad
-  (30 min) y límite absoluto (12 h).
-- Token CSRF obligatorio en todas las escrituras.
-- Límite de intentos por IP en login y registro.
-- Registro con contraseña mínima de 12 caracteres y código opcional.
-- Cabeceras `CSP`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`,
-  `Permissions-Policy` y `HSTS` en `.htaccess`.
-- Acceso directo bloqueado a credenciales, configuración, `.sql`, `.md` y
-  `.txt`.
+## Tareas terminadas
 
-### Registro cerrado (opcional)
+Marcar una tarea como terminada **no la borra**. Se queda en tu lista con su
+fecha y su estado, y puedes reabrirla tocándola de nuevo. Solo desaparecen
+cuando tú pulsas «Borrar terminadas» y confirmas el aviso: no hay borrado
+automático ni por tiempo, ni en la web ni en el celular.
 
-Copia `backend/config.example.php` como `backend/config.php` y define:
+## Puesta en marcha
 
-```php
-return ['registration_code' => 'TU-CODIGO'];
+### 1. Base de datos
+
+En **Supabase → SQL Editor** ejecuta, en este orden:
+
+```
+database/001_supabase_schema.sql
+database/002_keepalive.sql
 ```
 
-Con un código no vacío, solo podrá registrarse quien lo conozca.
+El primero crea `public.tasks` con RLS activo. El segundo mantiene el
+proyecto despierto (plan Free).
 
----
+### 2. Autenticación
 
-## App Android
+En **Supabase → Authentication → URL Configuration**:
 
-Está en `mobile/`. Usa Supabase para datos y autenticación, y notificaciones
-locales para los recordatorios.
+- **Site URL:** `https://calebarrera020.github.io/taskflow/`
+- **Redirect URLs:** añade
+  `https://calebarrera020.github.io/taskflow/auth/reset.html`
 
-### Descargar el APK
+Sin esto, el enlace de recuperación no vuelve a la página correcta.
 
-En la sección **Releases** de este repositorio está `app-release.apk`.
+### 3. Web
 
-- Firma: `CN=TaskFlow`
-- `debuggable=false`
-- `allowBackup=false`
-- R8 activo
+Es estática: no necesita PHP ni MySQL. Se puede publicar en GitHub Pages,
+Netlify, Cloudflare Pages o cualquier hosting que sirva archivos.
 
-> El APK de release **no se instala encima** de una versión de debug. Si
-> tienes instalada una build de debug, desinstálala una vez. Después, las
-> actualizaciones firmadas con el mismo keystore se instalan normalmente.
+- GitHub Pages: **Settings → Pages → Deploy from a branch → main / (root)**.
+- La web queda en `https://calebarrera020.github.io/taskflow/`.
 
-### Compilar
+### 4. Android
 
-Requisitos: Node.js 20+, JDK 17 o 21 y Android SDK 36.
+Descarga el APK en **Releases**. Para compilar:
 
 ```bash
 cd mobile
@@ -94,44 +91,47 @@ cd android
 ./gradlew assembleRelease
 ```
 
-En Windows:
+Detalles de firma, versiones y Java en `mobile/README.md`.
 
-```powershell
-cd mobile
-npm install
-npm run build
-npx cap sync android
-$env:JAVA_HOME="C:\Users\<usuario>\.jdks\jbr-21.0.11"
-.\android\gradlew.bat -p android assembleRelease
+## Recuperar una contraseña
+
+**Desde la web:** en `auth/login.html` pulsa «¿Olvidaste tu contraseña?».
+**Desde la app:** en la pantalla de ingreso, el mismo botón.
+
+Si el correo no llega, el método inmediato es el SQL Editor de Supabase:
+
+```sql
+-- 1. Ver la cuenta
+select id, email, email_confirmed_at, last_sign_in_at
+from auth.users
+order by created_at desc;
 ```
 
-Salida: `mobile/android/app/build/outputs/apk/release/app-release.apk`.
+```sql
+-- 2. Asignar una contraseña nueva y confirmar el correo
+update auth.users
+set encrypted_password = extensions.crypt('TU_CLAVE_NUEVA', extensions.gen_salt('bf', 10)),
+    email_confirmed_at = coalesce(email_confirmed_at, now()),
+    updated_at = now()
+where lower(email) = lower('tu-correo@ejemplo.com');
+```
 
-`npx cap sync android` es obligatorio: copia el build web y regenera los
-plugins nativos. Sin ese paso, el APK abre en blanco.
+Debe responder `UPDATE 1`. Si `extensions.crypt` no existe, prueba
+`crypt(...)` y `gen_salt(...)` sin el prefijo.
 
-### Firma y versiones
+Ya dentro de la app puedes cambiarla en **Cuenta → Cambiar contraseña**;
+en la web, en **Cuenta**.
 
-- El keystore y `keystore.properties` **no** se versionan.
-- Si no existe `keystore.properties`, Gradle genera un APK sin firmar
-  (`app-release-unsigned.apk`); sirve para probar, no para distribuir.
-- Antes de publicar cada versión, sube `versionCode` y `versionName` en
-  `mobile/android/app/build.gradle`.
+## Mantener activo Supabase
 
-**Respalda el keystore y su contraseña fuera del proyecto.** Si se pierden,
-no podrás publicar actualizaciones sobre la app ya instalada.
+Dos capas:
 
----
+1. `database/002_keepalive.sql`: tabla `public.keepalive` y trabajo diario
+   de `pg_cron` a las 03:07 UTC.
+2. `.github/workflows/supabase-keepalive.yml`: consulta diaria a la API REST.
+   Usa la variable `SUPABASE_URL` y el secreto `SUPABASE_ANON_KEY`.
 
-## Mantener activo Supabase (plan Free)
-
-El plan Free pausa el proyecto tras 7 días sin actividad. Hay dos capas:
-
-### 1. Consulta diaria interna (`pg_cron`)
-
-Ejecuta `mobile/database/003_keepalive.sql` una vez en el SQL Editor de
-Supabase con el rol `postgres`. Crea la tabla `public.keepalive` y un trabajo
-diario a las 03:07 UTC.
+Verificación:
 
 ```sql
 select jobid, jobname, schedule, active
@@ -139,23 +139,25 @@ from cron.job
 where jobname = 'taskflow-keepalive';
 ```
 
-### 2. Ping externo diario (GitHub Actions)
-
-`.github/workflows/supabase-keepalive.yml` consulta la API REST todos los días.
-Necesita:
-
-- Variable de repositorio `SUPABASE_URL`
-- Secreto de repositorio `SUPABASE_ANON_KEY`
-
-La clave anónima es pública por diseño; la protección real son las políticas
-RLS de `mobile/database/002_supabase_schema.sql`.
-
 > GitHub desactiva los workflows programados tras 60 días sin actividad en el
-> repositorio. Si eso pasa, actívalo de nuevo desde la pestaña **Actions** o
-> usa **cron-job.org** como respaldo con la misma URL y la cabecera `apikey`.
+> repositorio. Si pasa, reactívalo en **Actions** o usa **cron-job.org** como
+> respaldo.
 
----
+## Seguridad
 
-## Licencia
+- RLS activo: cada usuario solo lee y escribe sus propias tareas.
+- Contraseñas gestionadas por Supabase Auth (bcrypt), nunca por la app.
+- La clave `service_role` **no** está en el repositorio ni en el cliente.
+- CSP estricta por cabeceras y por `<meta>`: solo scripts y estilos locales y
+  conexiones a Supabase.
+- `.htaccess` añade `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `HSTS` y
+  bloquea `.sql`, `.md`, `.txt` y archivos ocultos.
 
-Uso personal.
+## Historial
+
+La versión anterior usaba PHP + MySQL. Quedó archivada localmente en
+`_archive/web-php-mysql/` y ya no forma parte de la aplicación. El repositorio
+se reinició con un historial limpio porque commits antiguos contenían una
+contraseña de base de datos.
+
+**Esa contraseña debe rotarse** si el servidor MySQL sigue existiendo.

@@ -1,22 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07142f">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://avjmbfehxizwdznwcjr.supabase.co wss://avjmbfehxizwdznwcjr.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+    <title>Crear cuenta · TaskFlow</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-<body>
-<div class="container">
-    <h1>Create Account</h1>
-    <form class="task-form" id="registerForm">
-        <input type="text" id="username" minlength="3" maxlength="30" autocomplete="username" placeholder="Username" required>
-        <input type="password" id="password" minlength="12" maxlength="200" autocomplete="new-password" placeholder="Password (minimum 12 characters)" required>
-        <input type="text" id="registrationCode" maxlength="64" autocomplete="off" placeholder="Registration code (if required)">
-        <button type="submit">Register</button>
-    </form>
-    <p class="auth-alt">Already have an account? <a href="login.html">Login</a></p>
-</div>
+<body data-page="register">
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <h1>Crear cuenta</h1>
+        <p class="muted">Usa el mismo correo en la web y en el celular.</p>
+        <form id="authForm">
+            <label>Correo electrónico
+                <input id="email" type="email" autocomplete="email" required maxlength="254">
+            </label>
+            <label>Contraseña
+                <span class="password-field">
+                    <input id="password" type="password" autocomplete="new-password" required minlength="8">
+                    <button class="reveal" type="button" data-target="password" aria-label="Mostrar contraseña">Ver</button>
+                </span>
+            </label>
+            <label>Repite la contraseña
+                <span class="password-field">
+                    <input id="passwordConfirm" type="password" autocomplete="new-password" required minlength="8">
+                    <button class="reveal" type="button" data-target="passwordConfirm" aria-label="Mostrar contraseña">Ver</button>
+                </span>
+            </label>
+            <p id="authMessage" class="message hidden" role="status"></p>
+            <button id="authSubmit" class="primary" type="submit">Crear cuenta</button>
+        </form>
+        <p class="auth-alt">¿Ya tienes cuenta? <a href="login.html">Ingresar</a></p>
+    </section>
+</main>
+<script src="../assets/js/vendor/supabase.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="../assets/js/auth.js"></script>
 </body>
 </html>

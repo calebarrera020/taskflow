@@ -7,9 +7,9 @@ ServerSignature Off
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
     Header always set Strict-Transport-Security "max-age=31536000"
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://avjmbfehxizwdznwcjr.supabase.co wss://avjmbfehxizwdznwcjr.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 </IfModule>
 
-<FilesMatch "(^\.|\.sql$|\.log$|\.ini$|\.bak$|\.example\.php$|\.md$|\.txt$)">
+<FilesMatch "(^\.|\.sql$|\.log$|\.ini$|\.bak$|\.md$|\.txt$|\.yml$)">
     Require all denied
 </FilesMatch>

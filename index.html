@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07142f">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://avjmbfehxizwdznwcjr.supabase.co wss://avjmbfehxizwdznwcjr.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="shell">
+    <header class="hero">
+        <div>
+            <p class="eyebrow">MI DÍA</p>
+            <h1>TaskFlow</h1>
+            <p id="welcome" class="muted">Cargando…</p>
+        </div>
+        <div class="hero-actions">
+            <button id="themeButton" class="icon-button" type="button" aria-label="Cambiar tema">☀️</button>
+            <button id="accountButton" class="icon-button" type="button">Cuenta</button>
+        </div>
+    </header>
+
+    <section id="loadingPanel" class="card">Cargando tus tareas…</section>
+
+    <section id="appPanel" class="hidden">
+        <form id="taskForm" class="card task-form">
+            <label class="wide">Nueva tarea
+                <input id="taskInput" required maxlength="200" placeholder="¿Qué necesitas recordar?" autocomplete="off">
+            </label>
+            <label>Fecha y hora
+                <input id="reminderInput" type="datetime-local">
+            </label>
+            <label>Prioridad
+                <select id="priorityInput">
+                    <option value="Low">Baja</option>
+                    <option value="Medium">Media</option>
+                    <option value="High">Alta</option>
+                </select>
+            </label>
+            <label>Categoría
+                <select id="categoryInput">
+                    <option value="Work">Trabajo</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Study">Estudio</option>
+                    <option value="Other">Otra</option>
+                </select>
+            </label>
+            <div class="wide form-actions">
+                <button id="saveTaskButton" class="primary" type="submit">Agregar tarea</button>
+                <button id="cancelEditButton" class="hidden" type="button">Cancelar</button>
+            </div>
+        </form>
+
+        <div class="toolbar card">
+            <div class="toolbar-row">
+                <input id="searchInput" type="search" placeholder="Buscar tareas" aria-label="Buscar tareas">
+                <label class="inline">Ordenar por
+                    <select id="sortInput">
+                        <option value="newest">Más recientes</option>
+                        <option value="reminder">Próxima fecha</option>
+                        <option value="priority">Mayor prioridad</option>
+                    </select>
+                </label>
+            </div>
+            <div class="filters" role="group" aria-label="Filtrar por estado">
+                <button class="filter active" data-filter="all" type="button">Todas <span class="count" data-count="all">0</span></button>
+                <button class="filter" data-filter="pending" type="button">Pendientes <span class="count" data-count="pending">0</span></button>
+                <button class="filter" data-filter="completed" type="button">Terminadas <span class="count" data-count="completed">0</span></button>
+            </div>
+            <div class="filters date-filters" role="group" aria-label="Filtrar por fecha">
+                <button class="filter active" data-date-filter="all" type="button">Cualquier fecha</button>
+                <button class="filter" data-date-filter="today" type="button">Hoy <span class="count" data-count="today">0</span></button>
+                <button class="filter" data-date-filter="upcoming" type="button">Próximas <span class="count" data-count="upcoming">0</span></button>
+                <button class="filter" data-date-filter="overdue" type="button">Vencidas <span class="count" data-count="overdue">0</span></button>
+            </div>
+        </div>
+
+        <p id="stats" class="muted"></p>
+        <ul id="taskList" class="task-list"></ul>
+        <div id="emptyState" class="empty card hidden">
+            <span class="empty-emoji" aria-hidden="true">🗒️</span>
+            <p id="emptyText">Aún no tienes tareas.</p>
+        </div>
+        <div class="list-footer">
+            <p class="footer-note">Las tareas terminadas no se borran solas: se quedan en tu lista hasta que tú lo decidas.</p>
+            <button id="clearCompletedButton" class="ghost" type="button">Borrar terminadas</button>
+        </div>
+    </section>
+</main>
+
+<dialog id="accountDialog" class="dialog">
+    <div class="dialog-header">
+        <h2>Mi cuenta</h2>
+        <button id="closeAccountButton" class="icon-button" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="muted">Sesión iniciada como <strong id="accountEmail"></strong></p>
+    <form id="passwordForm">
+        <label>Nueva contraseña
+            <span class="password-field">
+                <input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
+                <button class="reveal" type="button" data-target="newPassword" aria-label="Mostrar contraseña">Ver</button>
+            </span>
+        </label>
+        <label>Repite la contraseña
+            <span class="password-field">
+                <input id="newPassword2" type="password" minlength="8" required autocomplete="new-password">
+                <button class="reveal" type="button" data-target="newPassword2" aria-label="Mostrar contraseña">Ver</button>
+            </span>
+        </label>
+        <button class="primary" type="submit">Cambiar contraseña</button>
+    </form>
+    <hr>
+    <button id="logoutButton" class="danger" type="button">Cerrar sesión</button>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/vendor/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

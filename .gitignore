@@ -1,10 +1,4 @@
-# --- App web ---
-backend/db.credentials.php
-backend/config.php
-*.log
-*.bak
-
-# --- App Android ---
+# --- Dependencias y builds ---
 mobile/node_modules/
 mobile/dist/
 mobile/_archive/
@@ -17,9 +11,16 @@ mobile/android/keystore/
 mobile/android/keystore.properties
 mobile/android/capacitor-cordova-android-plugins/build/
 
-# --- Artefactos y sistema ---
+# Generado por `npx cap sync android`
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+
+# --- Secretos y artefactos ---
 *.apk
 *.aab
 *.zip
+*.log
+*.bak
 Thumbs.db
 .DS_Store
