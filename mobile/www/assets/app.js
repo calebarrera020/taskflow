@@ -36,10 +36,41 @@ const AUTH_MESSAGES = {
 
 function toast(message) {
   const element = $("toast");
+  if (!element) return;
+  if (typeof element.show === "function") {
+    element.show(message);
+    return;
+  }
   element.textContent = message;
   element.classList.add("show");
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.remove("show"), 3400);
+}
+
+function askConfirm(message, { heading = "Confirmar" } = {}) {
+  const dialog = $("confirmDialog");
+  if (!dialog || typeof dialog.close !== "function") return Promise.resolve(window.confirm(message));
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      dialog.removeEventListener("close", onClose);
+      document.removeEventListener("keydown", onKeydown, true);
+      resolve(value);
+    };
+    const onClose = (event) => finish(Boolean(event.detail && event.detail.reason === "confirm"));
+    const onKeydown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      dialog.close("cancel");
+    };
+    dialog.setAttribute("heading", heading);
+    dialog.setAttribute("message", message);
+    dialog.addEventListener("close", onClose);
+    document.addEventListener("keydown", onKeydown, true);
+    if (!dialog.hasAttribute("open")) dialog.setAttribute("open", "");
+  });
 }
 
 function authErrorMessage(error) {
@@ -317,13 +348,13 @@ function taskElement(task) {
   const item = document.createElement("li");
   item.className = `task${overdue ? " overdue" : ""}`;
 
-  const check = document.createElement("button");
-  check.type = "button";
-  check.className = "task-check";
-  check.textContent = task.completed ? "✓" : "○";
-  check.setAttribute("aria-label", task.completed ? "Marcar como pendiente" : "Marcar como terminada");
-  check.setAttribute("aria-pressed", String(Boolean(task.completed)));
-  check.onclick = () => toggleTask(task);
+  const check = document.createElement("sakuga-checkbox");
+  if (task.completed) check.setAttribute("checked", "");
+  const checkLabel = document.createElement("span");
+  checkLabel.className = "sr-only";
+  checkLabel.textContent = task.completed ? "Marcar como pendiente" : "Marcar como terminada";
+  check.append(checkLabel);
+  check.addEventListener("change", () => toggleTask(task));
 
   const info = document.createElement("div");
 
@@ -456,7 +487,8 @@ async function toggleTask(task) {
 }
 
 async function deleteTask(task) {
-  if (!confirm(`¿Eliminar «${task.title}»?\n\nEsta acción no se puede deshacer.`)) return;
+  const ok = await askConfirm(`¿Eliminar «${task.title}»?\n\nEsta acción no se puede deshacer.`, { heading: "Eliminar tarea" });
+  if (!ok) return;
   const { error } = await state.supabase.from("tasks").delete().eq("id", task.id);
   if (error) return toast(error.message);
   await cancelReminder(task.id);
@@ -632,8 +664,15 @@ function initTaskUi() {
     const edited = Boolean(state.editingId);
     endEdit();
     await loadTasks();
+    $("saveTaskButton").done?.();
     toast(edited ? "Tarea actualizada" : "Tarea agregada");
   };
+
+  $("taskForm").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.target.tagName !== "INPUT") return;
+    event.preventDefault();
+    $("taskForm").requestSubmit();
+  });
 
   $("cancelEditButton").onclick = endEdit;
   $("searchInput").oninput = render;
@@ -645,12 +684,10 @@ function initTaskUi() {
     render();
   };
 
-  document.querySelectorAll(".filter").forEach((button) => {
-    button.onclick = () => {
-      state.filter = button.dataset.filter;
-      document.querySelectorAll(".filter").forEach((item) => item.classList.toggle("active", item === button));
-      render();
-    };
+  const statusValues = ["all", "pending", "completed"];
+  $("statusFilter").addEventListener("change", (event) => {
+    state.filter = statusValues[event.detail?.index] || "all";
+    render();
   });
 
   document.querySelectorAll(".date-filter").forEach((button) => {
@@ -661,17 +698,29 @@ function initTaskUi() {
     };
   });
 
-  $("clearCompletedButton").onclick = async () => {
+  $("clearCompletedButton").addEventListener("confirm", async () => {
+    const button = $("clearCompletedButton");
     const completed = state.tasks.filter((task) => task.completed).length;
-    if (!completed) return toast("No hay tareas terminadas");
-    if (!confirm(`Se eliminarán ${completed} tarea(s) terminada(s).\n\nLas tareas terminadas se conservan hasta que tú decidas borrarlas. Esta acción no se puede deshacer.\n\n¿Continuar?`)) return;
+    if (!completed) {
+      button.reset?.();
+      return toast("No hay tareas terminadas");
+    }
+    const ok = await askConfirm(`Se eliminarán ${completed} tarea(s) terminada(s).\n\nLas tareas terminadas se conservan hasta que tú decidas borrarlas. Esta acción no se puede deshacer.\n\n¿Continuar?`, { heading: "Borrar terminadas" });
+    if (!ok) {
+      button.reset?.();
+      return;
+    }
 
     const { error } = await state.supabase.from("tasks").delete().eq("completed", true);
-    if (error) return toast(error.message);
+    if (error) {
+      button.reset?.();
+      return toast(error.message);
+    }
     await Promise.all(state.tasks.filter((task) => task.completed).map((task) => cancelReminder(task.id)));
     await loadTasks();
     toast("Tareas terminadas eliminadas");
-  };
+    setTimeout(() => button.reset?.(), 900);
+  });
 }
 
 async function start() {

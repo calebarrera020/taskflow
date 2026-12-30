@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#07142f;--surface:#111f3d;--surface2:#192a4d;--text:#f8fafc;--muted:#9fb0ca;--primary:#4f8cff;--danger:#fb7185;--border:#2a3e63}
+:root{color-scheme:dark;--bg:#07142f;--surface:#111f3d;--surface2:#192a4d;--text:#f8fafc;--muted:#9fb0ca;--primary:#4f8cff;--danger:#fb7185;--border:#2a3e63;--sk-card:var(--surface);--sk-ink:var(--text);--sk-dim:var(--muted);--sk-soft:var(--border);--sk-pri:var(--primary);--sk-pri-ink:#fff;--sk-on-pri:#fff;--sk-acc:#ff5fa8;--sk-tick:var(--sk-ink);--sk-track:var(--surface2);--sk-fill:var(--sk-acc);--sk-r:15px;--sk-bw:3.2px;--sk-sh:6px 7px 0 var(--sk-soft);--sk-btn-sh:6px 7px 0 var(--sk-soft);--sk-alt-sh:6px 7px 0 var(--sk-soft);--sk-btn-line:var(--sk-ink);--sk-alt-line:var(--sk-ink)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#19366b 0,var(--bg) 38%);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}button,input,select{font:inherit}.shell{width:min(760px,100%);margin:auto;padding:28px 0 50px}.hero{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}.hero h1{font-size:clamp(2.2rem,10vw,4rem);margin:0;letter-spacing:-.06em}.eyebrow{margin:0;color:#79a9ff;font-size:.75rem;font-weight:800;letter-spacing:.18em}.muted{color:var(--muted)}
 .card{background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:0 18px 60px #0004}.setup{margin-top:40px}.hidden{display:none!important}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{display:grid;gap:7px;color:var(--muted);font-size:.85rem;font-weight:700}.wide{grid-column:1/-1}input,select{width:100%;border:1px solid var(--border);border-radius:13px;background:#0a1731;color:var(--text);padding:14px;outline:none}input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #4f8cff33}
 button{border:0;border-radius:12px;padding:12px 16px;color:var(--text);background:var(--surface2);font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,#377cf5,#6657ea)}.icon-button{background:#ffffff12}.tabs,.filters,.form-actions{display:flex;gap:8px}.form-actions button{flex:1}.tabs{margin-bottom:18px}.tab,.filter{flex:1}.active{background:#315fae}.toolbar{display:grid;gap:12px;margin:22px 0}.date-filters button{white-space:nowrap;flex:1;padding-inline:10px}
@@ -20,7 +20,6 @@ button{border:0;border-radius:12px;padding:12px 16px;color:var(--text);backgroun
 .list-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px}
 .footer-note{flex:1 1 240px;margin:0;color:var(--muted);font-size:.78rem;line-height:1.4}
 .empty-emoji{display:block;font-size:2rem;margin-bottom:8px}
-.task-check{width:34px;height:34px;padding:0;border-radius:999px;background:#ffffff14;color:#4ade80;font-size:1rem;line-height:1}
 .pill.priority-High{background:#7f1d1d;color:#fecaca}
 .pill.priority-Medium{background:#78350f;color:#fde68a}
 .pill.priority-Low{background:#14532d;color:#bbf7d0}
@@ -29,3 +28,15 @@ button{border:0;border-radius:12px;padding:12px 16px;color:var(--text);backgroun
 .dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .dialog h2{margin:0;font-size:1.2rem}
 .wide-button{width:100%;margin-top:14px}
+/* ---------- Sakuga VFX (public/assets/sakuga) ---------- */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.form-actions sakuga-button{flex:1}
+.form-actions sakuga-button::part(button){width:100%}
+.task sakuga-checkbox{align-self:start}
+.list-footer sakuga-hold-button{flex:none}
+sakuga-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none}
+sakuga-toast::part(toast){pointer-events:auto}
+sakuga-dialog{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;width:auto;pointer-events:none}
+sakuga-dialog[open]{pointer-events:auto;background:rgba(2,9,25,.6)}
+sakuga-dialog::part(trigger){display:none}
+.status-filters sakuga-segmented{flex:none}
