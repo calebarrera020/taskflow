@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#07142f">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://avjmbfekhxizwdznwcjr.supabase.co wss://avjmbfekhxizwdznwcjr.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://avjmbfekhxizwdznwcjr.supabase.co wss://avjmbfekhxizwdznwcjr.supabase.co; base-uri 'self'; form-action 'self'; object-src 'none'">
     <title>TaskFlow</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -48,7 +48,7 @@
                 </select>
             </label>
             <div class="wide form-actions">
-                <button id="saveTaskButton" class="primary" type="submit">Agregar tarea</button>
+                <sakuga-button id="saveTaskButton" type="submit">Agregar tarea</sakuga-button>
                 <button id="cancelEditButton" class="hidden" type="button">Cancelar</button>
             </div>
         </form>
@@ -64,10 +64,8 @@
                     </select>
                 </label>
             </div>
-            <div class="filters" role="group" aria-label="Filtrar por estado">
-                <button class="filter active" data-filter="all" type="button">Todas <span class="count" data-count="all">0</span></button>
-                <button class="filter" data-filter="pending" type="button">Pendientes <span class="count" data-count="pending">0</span></button>
-                <button class="filter" data-filter="completed" type="button">Terminadas <span class="count" data-count="completed">0</span></button>
+            <div class="filters status-filters">
+                <sakuga-segmented id="statusFilter" options="Todas,Pendientes,Terminadas" value="Todas" aria-label="Filtrar por estado"></sakuga-segmented>
             </div>
             <div class="filters date-filters" role="group" aria-label="Filtrar por fecha">
                 <button class="filter active" data-date-filter="all" type="button">Cualquier fecha</button>
@@ -85,7 +83,7 @@
         </div>
         <div class="list-footer">
             <p class="footer-note">Las tareas terminadas no se borran solas: se quedan en tu lista hasta que tú lo decidas.</p>
-            <button id="clearCompletedButton" class="ghost" type="button">Borrar terminadas</button>
+            <sakuga-hold-button id="clearCompletedButton" label="Mantén para borrar terminadas" done-label="Terminadas borradas"></sakuga-hold-button>
         </div>
     </section>
 </main>
@@ -115,11 +113,18 @@
     <button id="logoutButton" class="danger" type="button">Cerrar sesión</button>
 </dialog>
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<sakuga-dialog id="confirmDialog" heading="Confirmar" message=""></sakuga-dialog>
+<sakuga-toast id="toast" duration="3.4"></sakuga-toast>
 
 <script src="assets/js/vendor/supabase.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/app.js"></script>
+<script defer src="assets/sakuga/button.js"></script>
+<script defer src="assets/sakuga/checkbox.js"></script>
+<script defer src="assets/sakuga/dialog.js"></script>
+<script defer src="assets/sakuga/hold-button.js"></script>
+<script defer src="assets/sakuga/segmented.js"></script>
+<script defer src="assets/sakuga/toast.js"></script>
 </body>
 </html>

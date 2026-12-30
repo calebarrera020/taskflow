@@ -74,3 +74,9 @@ https://calebarrera020.github.io/taskflow/auth/reset.html
 Esa URL debe estar en **Supabase → Authentication → URL Configuration →
 Redirect URLs**. Si el correo no llega, el método inmediato es cambiar la
 contraseña desde el SQL Editor (ver el README de la raíz).
+
+## Créditos
+
+La interfaz móvil usa [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)
+de Justin Finkelman (licencia MIT), servido desde `www/public/assets/sakuga/`.
+Ver `../assets/sakuga/README.md`.

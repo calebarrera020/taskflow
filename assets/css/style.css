@@ -14,6 +14,25 @@
     --danger-bg: #881337;
     --ok: #4ade80;
     --shadow: 0 18px 60px rgba(0, 0, 0, 0.27);
+    /* Sakuga VFX (assets/sakuga) */
+    --sk-card: var(--surface);
+    --sk-ink: var(--text);
+    --sk-dim: var(--muted);
+    --sk-soft: var(--border);
+    --sk-pri: var(--primary);
+    --sk-pri-ink: #fff;
+    --sk-on-pri: #fff;
+    --sk-acc: #ff5fa8;
+    --sk-tick: var(--sk-ink);
+    --sk-track: var(--surface-2);
+    --sk-fill: var(--sk-acc);
+    --sk-r: 15px;
+    --sk-bw: 3.2px;
+    --sk-sh: 6px 7px 0 var(--sk-soft);
+    --sk-btn-sh: 6px 7px 0 var(--sk-soft);
+    --sk-alt-sh: 6px 7px 0 var(--sk-soft);
+    --sk-btn-line: var(--sk-ink);
+    --sk-alt-line: var(--sk-ink);
 }
 
 [data-theme="light"] {
@@ -32,6 +51,25 @@
     --danger-bg: #ffe4e6;
     --ok: #15803d;
     --shadow: 0 18px 50px rgba(30, 58, 95, 0.12);
+    /* Sakuga VFX (assets/sakuga) */
+    --sk-card: var(--surface);
+    --sk-ink: var(--text);
+    --sk-dim: var(--muted);
+    --sk-soft: var(--border);
+    --sk-pri: var(--primary);
+    --sk-pri-ink: #fff;
+    --sk-on-pri: #fff;
+    --sk-acc: #ff5fa8;
+    --sk-tick: var(--sk-ink);
+    --sk-track: var(--surface-2);
+    --sk-fill: var(--sk-acc);
+    --sk-r: 15px;
+    --sk-bw: 3.2px;
+    --sk-sh: 6px 7px 0 var(--sk-soft);
+    --sk-btn-sh: 6px 7px 0 var(--sk-soft);
+    --sk-alt-sh: 6px 7px 0 var(--sk-soft);
+    --sk-btn-line: var(--sk-ink);
+    --sk-alt-line: var(--sk-ink);
 }
 
 * {
@@ -290,11 +328,17 @@ button:disabled {
 
 .form-actions {
     display: flex;
+    align-items: center;
     gap: 10px;
 }
 
-.form-actions button {
+.form-actions button,
+.form-actions sakuga-button {
     flex: 1;
+}
+
+.form-actions sakuga-button::part(button) {
+    width: 100%;
 }
 
 .toolbar {
@@ -377,15 +421,8 @@ button:disabled {
     box-shadow: inset 4px 0 var(--danger);
 }
 
-.task-check {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--ok);
-    font-size: 1rem;
-    line-height: 1;
+.task sakuga-checkbox {
+    align-self: start;
 }
 
 .task-title {
@@ -475,6 +512,10 @@ button:disabled {
     font-size: 0.8rem;
 }
 
+.list-footer sakuga-hold-button {
+    flex: none;
+}
+
 /* Diálogo */
 
 .dialog {
@@ -528,6 +569,57 @@ button:disabled {
 .toast.show {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+
+/* Sakuga VFX (assets/sakuga) */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+sakuga-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 60;
+    pointer-events: none;
+}
+
+sakuga-toast::part(toast) {
+    pointer-events: auto;
+}
+
+sakuga-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    pointer-events: none;
+}
+
+sakuga-dialog[open] {
+    pointer-events: auto;
+    background: rgba(2, 9, 25, 0.6);
+}
+
+sakuga-dialog::part(trigger) {
+    display: none;
+}
+
+.status-filters sakuga-segmented {
+    flex: none;
 }
 
 /* Responsive */

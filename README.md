@@ -161,3 +161,10 @@ se reinició con un historial limpio porque commits antiguos contenían una
 contraseña de base de datos.
 
 **Esa contraseña debe rotarse** si el servidor MySQL sigue existiendo.
+
+## Créditos
+
+Las animaciones e interacciones de la interfaz usan
+[Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) de Justin Finkelman
+(licencia MIT). Los archivos originales, sus parches y la atribución completa
+están en `assets/sakuga/`; ver `assets/sakuga/README.md`.
