@@ -124,13 +124,13 @@
         const item = document.createElement("li");
         item.className = `task${overdue ? " overdue" : ""}`;
 
-        const check = document.createElement("button");
-        check.type = "button";
-        check.className = "task-check";
-        check.textContent = task.completed ? "✓" : "○";
-        check.setAttribute("aria-label", task.completed ? "Marcar como pendiente" : "Marcar como terminada");
-        check.setAttribute("aria-pressed", String(Boolean(task.completed)));
-        check.addEventListener("click", () => toggleTask(task));
+        const check = document.createElement("sakuga-checkbox");
+        if (task.completed) check.setAttribute("checked", "");
+        const checkLabel = document.createElement("span");
+        checkLabel.className = "sr-only";
+        checkLabel.textContent = task.completed ? "Marcar como pendiente" : "Marcar como terminada";
+        check.append(checkLabel);
+        check.addEventListener("change", () => toggleTask(task));
 
         const info = document.createElement("div");
 
@@ -251,7 +251,8 @@
     }
 
     async function deleteTask(task) {
-        if (!confirm(`¿Eliminar «${task.title}»?\n\nEsta acción no se puede deshacer.`)) return;
+        const ok = await TF.confirm(`¿Eliminar «${task.title}»?\n\nEsta acción no se puede deshacer.`, { heading: "Eliminar tarea" });
+        if (!ok) return;
 
         const { error } = await sb.from("tasks").delete().eq("id", task.id);
         if (error) {
@@ -295,7 +296,14 @@
         const edited = Boolean(state.editingId);
         endEdit();
         await loadTasks();
+        $("saveTaskButton").done?.();
         TF.toast(edited ? "Tarea actualizada" : "Tarea agregada");
+    });
+
+    $("taskForm").addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.isComposing || event.target.tagName !== "INPUT") return;
+        event.preventDefault();
+        $("taskForm").requestSubmit();
     });
 
     $("cancelEditButton").addEventListener("click", endEdit);
@@ -308,14 +316,10 @@
         render();
     });
 
-    document.querySelectorAll("[data-filter]").forEach((button) => {
-        button.addEventListener("click", () => {
-            state.filter = button.dataset.filter;
-            document.querySelectorAll("[data-filter]").forEach((item) => {
-                item.classList.toggle("active", item === button);
-            });
-            render();
-        });
+    const statusValues = ["all", "pending", "completed"];
+    $("statusFilter").addEventListener("change", (event) => {
+        state.filter = statusValues[event.detail?.index] || "all";
+        render();
     });
 
     document.querySelectorAll("[data-date-filter]").forEach((button) => {
@@ -328,21 +332,29 @@
         });
     });
 
-    $("clearCompletedButton").addEventListener("click", async () => {
+    $("clearCompletedButton").addEventListener("confirm", async () => {
+        const button = $("clearCompletedButton");
         const completed = state.tasks.filter((task) => task.completed).length;
         if (!completed) {
             TF.toast("No hay tareas terminadas");
+            button.reset?.();
             return;
         }
-        if (!confirm(`Se eliminarán ${completed} tarea(s) terminada(s).\n\nLas tareas terminadas se conservan hasta que tú decidas borrarlas. Esta acción no se puede deshacer.\n\n¿Continuar?`)) return;
+        const ok = await TF.confirm(`Se eliminarán ${completed} tarea(s) terminada(s).\n\nLas tareas terminadas se conservan hasta que tú decidas borrarlas. Esta acción no se puede deshacer.\n\n¿Continuar?`, { heading: "Borrar terminadas" });
+        if (!ok) {
+            button.reset?.();
+            return;
+        }
 
         const { error } = await sb.from("tasks").delete().eq("completed", true);
         if (error) {
             handleError(error);
+            button.reset?.();
             return;
         }
         await loadTasks();
         TF.toast("Tareas terminadas eliminadas");
+        setTimeout(() => button.reset?.(), 900);
     });
 
     const dialog = $("accountDialog");

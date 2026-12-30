@@ -16,6 +16,10 @@ window.TF = (() => {
     function toast(message) {
         const element = document.getElementById("toast");
         if (!element) return;
+        if (typeof element.show === "function") {
+            element.show(message);
+            return;
+        }
         element.textContent = message;
         element.classList.add("show");
         clearTimeout(toast.timer);
@@ -48,6 +52,34 @@ window.TF = (() => {
             button.disabled = false;
             if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
         }
+    }
+
+    function confirmAction(message, { heading = "Confirmar" } = {}) {
+        const dialog = document.getElementById("confirmDialog");
+        if (!dialog || typeof dialog.close !== "function") {
+            return Promise.resolve(window.confirm(message));
+        }
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = (value) => {
+                if (settled) return;
+                settled = true;
+                dialog.removeEventListener("close", onClose);
+                document.removeEventListener("keydown", onKeydown, true);
+                resolve(value);
+            };
+            const onClose = (event) => finish(Boolean(event.detail && event.detail.reason === "confirm"));
+            const onKeydown = (event) => {
+                if (event.key !== "Escape") return;
+                event.preventDefault();
+                dialog.close("cancel");
+            };
+            dialog.setAttribute("heading", heading);
+            dialog.setAttribute("message", message);
+            dialog.addEventListener("close", onClose);
+            document.addEventListener("keydown", onKeydown, true);
+            if (!dialog.hasAttribute("open")) dialog.setAttribute("open", "");
+        });
     }
 
     function formatReminder(value) {
@@ -133,6 +165,7 @@ window.TF = (() => {
         hideMessage,
         authErrorMessage,
         setBusy,
+        confirm: confirmAction,
         formatReminder,
         toLocalInput,
         isOverdue,
