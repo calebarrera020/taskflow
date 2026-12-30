@@ -36,6 +36,7 @@ button{border:0;border-radius:12px;padding:12px 16px;color:var(--text);backgroun
 .list-footer sakuga-hold-button{flex:none}
 sakuga-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none}
 sakuga-toast::part(toast){pointer-events:auto}
+html,body{overflow-x:clip}
 sakuga-dialog{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;width:auto;pointer-events:none}
 sakuga-dialog[open]{pointer-events:auto;background:rgba(2,9,25,.6)}
 sakuga-dialog::part(trigger){display:none}

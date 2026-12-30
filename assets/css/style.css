@@ -79,6 +79,9 @@
 html,
 body {
     min-height: 100%;
+    /* Los componentes Sakuga llevan un canvas.back sobredimensionado (100% + 400px) que, sin recortar,
+       ensancha el viewport en móvil y deja la página desplazable en horizontal (diálogo descentrado). */
+    overflow-x: clip;
 }
 
 body {
